@@ -18,7 +18,7 @@ import java.util.Map;
  * Populates runtime uniform values for post-processing shaders so JSON-defined effects can respond
  * to config, resolution, and history state.
  */
-final class VulkanDynamicUniforms {
+public final class VulkanDynamicUniforms {
     private static final String NIS_SHARPEN_UNIFORM = "NisSharpenConfig";
     private static final String TAA_UNIFORM = "TaaConfig";
     private static final String DLSS_MOTION_UNIFORM = "DlssMotionConfig";
@@ -34,7 +34,7 @@ final class VulkanDynamicUniforms {
     private VulkanDynamicUniforms() {
     }
 
-    static void updateTuning(PostChain chain, AntiAliasingConfig config) {
+    public static void updateTuning(PostChain chain, AntiAliasingConfig config) {
         RenderTuning t=config.tuning;
         for(PostPass pass:((PostChainAccessor)chain).saltsAntiAliasing$passes()){
             Map<String,GpuBuffer> uniforms=((PostPassAccessor)pass).saltsAntiAliasing$customUniforms();

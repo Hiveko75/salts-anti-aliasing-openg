@@ -42,7 +42,7 @@ public final class VulkanHandAaController {
     public void maintain(AntiAliasingConfig config) {
         Minecraft mc = Minecraft.getInstance();
         var runtime = SaltsAntiAliasingClient.runtimeOrNull();
-        if (runtime != null) config = runtime.effectiveConfigSnapshot();
+        if (runtime != null) config = runtime.vulkanConfigSnapshot();
         if (!enabled(config) || mc.level == null || mc.player == null || mc.player.isSpectator()
                 || !mc.options.getCameraType().isFirstPerson() || mc.gui.hud.isHidden()) {
             release();
@@ -55,7 +55,7 @@ public final class VulkanHandAaController {
         destination = null;
         var runtime = SaltsAntiAliasingClient.runtimeOrNull();
         if (runtime == null) return null;
-        AntiAliasingConfig config = runtime.effectiveConfigSnapshot();
+        AntiAliasingConfig config = runtime.vulkanConfigSnapshot();
         if (!enabled(config)) return null;
         RenderTarget main = renderer.mainRenderTarget();
         // Other presentation targets (for example a 3D HUD) retain vanilla's attachment pairing.

@@ -69,7 +69,7 @@ public final class ModernMinecraftHooks {
         boolean temporalActive = runtime != null && runtime.isTemporalRenderingActive();
         RenderTarget mainTarget = gameRenderer.mainRenderTarget();
         if(runtime!=null) org.betterLostItems.salts_anti_aliasing.client.render.vulkan.VulkanTextureDetail.beginScene(
-                runtime.effectiveConfigSnapshot(),mainTarget.width,gameRenderer.gameRenderState().windowRenderState.width);
+                runtime.vulkanConfigSnapshot(),mainTarget.width,gameRenderer.gameRenderState().windowRenderState.width);
         if (runtime != null) VulkanSceneTemporalController.instance().configureTuning(runtime.configSnapshot().tuning);
         int jitterPhaseCount = VulkanSceneFsrController.instance().activeJitterPhaseCount();
         if (runtime != null && runtime.activeMode() == AntiAliasingMode.DLSS_SUPER_RESOLUTION) {

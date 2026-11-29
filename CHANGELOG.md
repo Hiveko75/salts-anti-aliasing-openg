@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased: OpenGL post-effect modes (Minecraft 26.3)
+
+- FXAA, SMAA, SMAA + sharpening and the sharpening slider also work on Minecraft's OpenGL graphics API. They run
+  through Minecraft's post chain on the finished scene (`client.render.opengl.OpenGlRenderBackend` and
+  `OpenGlScenePostProcessor`), use no Vulkan controller and no native library, and leave the main render target
+  alone, so mods that draw into it (for example Voxy's distant terrain) keep working.
+- MSAA, SSAA, the upscalers, TAA, FSR and DLSS still need Vulkan; on OpenGL they are shown as unavailable and a
+  saved mode of that kind is treated as Off, as before.
+- `ActiveRenderBackend` / `ActiveScenePostProcessor` pick the backend of the graphics API Minecraft is running on.
+  On OpenGL the Vulkan scene controllers see the mode as Off (`RenderRuntime.vulkanConfigSnapshot()`), which is what
+  they saw there before.
+
 ## 1.1 — Minecraft 26.2
 
 These are the changes introduced on the `fabric-26.2` branch since `fabric-26.1.2`.
