@@ -5,7 +5,8 @@ package org.betterLostItems.salts_anti_aliasing.client.render.api;
  * Backend-neutral render API code shared by Vulkan and pipeline planning.
  */
 public enum RenderBackendType {
-    VULKAN("Vulkan");
+    VULKAN("Vulkan"),
+    OPENGL("OpenGL");
 
     private final String displayName;
 

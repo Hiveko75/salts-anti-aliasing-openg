@@ -48,7 +48,7 @@ public final class ModernMinecraftHooks {
      */
     public static void prepareTemporalJitter(GameRenderer gameRenderer) {
         RenderRuntime runtime = SaltsAntiAliasingClient.runtimeOrNull();
-        boolean temporalActive = runtime != null && runtime.activeMode().usesHistoryBuffers();
+        boolean temporalActive = runtime != null && runtime.isVulkanActive() && runtime.activeMode().usesHistoryBuffers();
         RenderTarget mainTarget = gameRenderer.mainRenderTarget();
         int jitterPhaseCount = VulkanSceneFsrController.instance().activeJitterPhaseCount();
         VulkanSceneTemporalController.instance().prepareFrameJitter(
@@ -67,7 +67,7 @@ public final class ModernMinecraftHooks {
             CameraRenderState cameraRenderState
     ) {
         RenderRuntime runtime = SaltsAntiAliasingClient.runtimeOrNull();
-        boolean temporalActive = runtime != null && runtime.activeMode().usesHistoryBuffers();
+        boolean temporalActive = runtime != null && runtime.isVulkanActive() && runtime.activeMode().usesHistoryBuffers();
         return VulkanSceneTemporalController.instance().configureProjection(
                 projectionMatrix,
                 cameraRenderState,

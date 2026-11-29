@@ -17,7 +17,7 @@ import java.util.Map;
  * Populates runtime uniform values for post-processing shaders so JSON-defined effects can respond
  * to config, resolution, and history state.
  */
-final class VulkanDynamicUniforms {
+public final class VulkanDynamicUniforms {
     private static final String NIS_SHARPEN_UNIFORM = "NisSharpenConfig";
     private static final String TAA_UNIFORM = "TaaConfig";
     private static final String DLSS_MOTION_UNIFORM = "DlssMotionConfig";
@@ -40,7 +40,7 @@ final class VulkanDynamicUniforms {
      * @param postChain post chain value supplied by the caller or Minecraft callback
      * @param sharpenStrength normalized sharpening amount requested by the user interface
      */
-    static void updateSharpening(PostChain postChain, float sharpenStrength) {
+    public static void updateSharpening(PostChain postChain, float sharpenStrength) {
         for (PostPass pass : ((PostChainAccessor) postChain).saltsAntiAliasing$passes()) {
             Map<String, GpuBuffer> customUniforms = ((PostPassAccessor) pass).saltsAntiAliasing$customUniforms();
             writeNisSharpenUniform(customUniforms, sharpenStrength);

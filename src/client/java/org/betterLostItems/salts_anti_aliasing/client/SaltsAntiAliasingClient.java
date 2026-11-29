@@ -65,7 +65,7 @@ public final class SaltsAntiAliasingClient implements ClientModInitializer {
                 if (!renderRuntime.canUseAntiAliasing()) {
                     if (client.player != null) {
                         client.player.sendOverlayMessage(
-                                Component.literal("Salt's Anti Aliasing requires Minecraft's Vulkan graphics API")
+                                Component.literal("Salt's Anti Aliasing requires Minecraft's Vulkan or OpenGL graphics API")
                         );
                     }
                     continue;
