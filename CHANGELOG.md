@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: OpenGL post-effect modes (Minecraft 26.3)
+## 1.1+opengl.1: OpenGL post-effect modes (Minecraft 26.3)
 
 - FXAA, SMAA, SMAA + sharpening and the sharpening slider also work on Minecraft's OpenGL graphics API. They run
   through Minecraft's post chain on the finished scene (`client.render.opengl.OpenGlRenderBackend` and

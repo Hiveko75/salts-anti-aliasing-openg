@@ -3,7 +3,7 @@
   "id": "salts_anti_aliasing",
   "version": "${version}",
   "name": "Salt's Anti Aliasing",
-  "description": "Client-side anti-aliasing, sharpening, and upscale pipeline foundation for Minecraft.",
+  "description": "Client-side anti-aliasing, sharpening, and upscale pipeline foundation for Minecraft. OpenGL build: FXAA, SMAA and sharpening also work on OpenGL (modified version by Hiveko).",
   "icon": "assets/salts_anti_aliasing/icon.png",
   "authors": ["Salt and Fries"],
   "contact": {
@@ -11,7 +11,7 @@
     "sources": "https://github.com/Salt-and-Fries/Salt-s-Anti-Aliasing",
     "issues": "https://github.com/Salt-and-Fries/Salt-s-Anti-Aliasing/issues"
   },
-  "license": "All-Rights-Reserved",
+  "license": "MIT",
   "environment": "client",
   "entrypoints": {
     "fabric-datagen": [

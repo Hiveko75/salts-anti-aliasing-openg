@@ -1,3 +1,26 @@
+# Salt's Anti Aliasing: OpenGL build (Minecraft 26.3)
+
+**This is a modified version of [Salt's Anti Aliasing](https://modrinth.com/mod/salts-anti-aliasing) by Salt and
+Fries** ([source](https://github.com/Salt-and-Fries/salt-s-anti-aliasing)). It is not the original mod; please do
+not report problems with this build to Salt.
+
+What is different: FXAA, SMAA, SMAA + sharpening and the sharpening slider also work on Minecraft's **OpenGL**
+graphics API. They run as post effects on the finished picture and leave the game's render target alone, so mods
+that draw distant terrain into it (Voxy) keep working. Everything else (MSAA, SSAA, upscalers, TAA, FSR, DLSS)
+still needs Vulkan, as in the original. See `CHANGELOG.md`.
+
+It was made for the [Vanilla Finest](https://github.com/Hiveko75) modpacks. Branches: `main` (Minecraft 26.3),
+`mc26.2` (Minecraft 26.2).
+
+**Licence: MIT.** The original repository's licence file said "All rights reserved" while the Modrinth page says
+MIT. Asked about it on 30 November 2026, Salt answered that the mod is meant to be MIT and that it may be used
+and edited freely, and that she will change the licence on GitHub. This repository therefore carries the MIT
+licence text with her copyright.
+
+The original README follows.
+
+---
+
 # Salt's Anti Aliasing
 
 Salt's Anti Aliasing is a client-side Fabric mod that adds anti-aliasing, sharpening, and spatial upscaling controls to Minecraft.

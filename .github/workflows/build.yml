@@ -1,9 +1,15 @@
 # Started by hand only (Actions -> Run workflow): no builds on pushes or pull requests.
+# Without "release" it only builds an artifact; with a tag name it also publishes a GitHub release.
 name: Build
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Tag for a GitHub release (empty: artifact only)"
+        required: false
+        default: ""
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,3 +31,13 @@ jobs:
             !build/libs/*-sources.jar
           retention-days: 14
           if-no-files-found: error
+      - name: Release
+        if: ${{ inputs.release != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release }}
+        run: |
+          rm -f build/libs/*-sources.jar
+          gh release create "$TAG" build/libs/*.jar --target "$GITHUB_SHA" \
+            --title "Salt's Anti Aliasing 1.1, OpenGL build 1 (Minecraft 26.3)" \
+            --notes "Modified version of Salt's Anti Aliasing 1.1 by Salt and Fries (MIT): FXAA, SMAA and sharpening also work on Minecraft's OpenGL graphics API. See README.md and CHANGELOG.md."
