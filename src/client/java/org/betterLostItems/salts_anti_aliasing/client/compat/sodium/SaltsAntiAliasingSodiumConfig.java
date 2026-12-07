@@ -58,32 +58,7 @@ public final class SaltsAntiAliasingSodiumConfig implements ConfigEntryPoint {
                         .addOptionGroup(builder.createOptionGroup()
                                 .setName(Component.translatable(GROUP_TITLE_KEY))
                                 .addOption(createModeOption(builder))
-                                .addOption(builder.createIntegerOption(SHARPNESS_ID)
-                                        .setName(Component.translatable("options.salts_anti_aliasing.sharpness", Component.empty()))
-                                        .setTooltip(Component.translatable(SHARPNESS_TOOLTIP_KEY))
-                                        .setStorageHandler(SaltsAntiAliasingSodiumConfig::afterSave)
-                                        .setBinding(
-                                                SaltsAntiAliasingSodiumConfig::setSharpnessPercent,
-                                                SaltsAntiAliasingSodiumConfig::sharpnessPercent
-                                        )
-                                        .setDefaultValue(defaultSharpnessPercent())
-                                        .setRange(
-                                                sharpnessPercent(AntiAliasingConfig.MIN_SHARPEN_STRENGTH),
-                                                sharpnessPercent(AntiAliasingConfig.MAX_SHARPEN_STRENGTH),
-                                                1
-                                        )
-                                        .setValueFormatter(value -> Component.literal(value + "%"))
-                                        .setEnabledProvider(
-                                                state -> antiAliasingAvailable(),
-                                                MODE_ID,
-                                                ConfigState.UPDATE_ON_REBUILD
-                                ))
-                                .addOption(createMsaaSamplesOption(builder))
-                                .addOption(createMsaaAlphaToCoverageOption(builder))
-                                .addOption(createSsaaScaleOption(builder))
-                                .addOption(createUpscaleQualityOption(builder))
-                                .addOption(createDlssQualityOption(builder))
-                                .addOption(createFsrQualityOption(builder))
+                                // Vanilla Finest: FXAA only; sharpness and the settings of the other modes are not offered.
                         ));
     }
 
@@ -103,7 +78,7 @@ public final class SaltsAntiAliasingSodiumConfig implements ConfigEntryPoint {
                 .setStorageHandler(SaltsAntiAliasingSodiumConfig::afterSave)
                 .setBinding(SaltsAntiAliasingSodiumConfig::setMode, SaltsAntiAliasingSodiumConfig::mode)
                 .setDefaultValue(AntiAliasingMode.OFF)
-                .setAllowedValues(Set.copyOf(AntiAliasingMode.implementedModes()))
+                .setAllowedValues(Set.copyOf(AntiAliasingMode.selectableModes()))
                 .setElementNameProvider(ClientText::label)
                 .setEnabledProvider(state -> antiAliasingAvailable(), ConfigState.UPDATE_ON_REBUILD);
     }

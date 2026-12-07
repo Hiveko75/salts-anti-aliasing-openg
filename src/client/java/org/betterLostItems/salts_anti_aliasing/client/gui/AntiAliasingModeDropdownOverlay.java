@@ -94,7 +94,7 @@ public final class AntiAliasingModeDropdownOverlay extends AbstractWidget {
             return;
         }
 
-        List<AntiAliasingMode> modes = AntiAliasingMode.implementedModes();
+        List<AntiAliasingMode> modes = AntiAliasingMode.selectableModes();
         if (modes.isEmpty()) {
             return;
         }
@@ -192,7 +192,7 @@ public final class AntiAliasingModeDropdownOverlay extends AbstractWidget {
             return true;
         }
 
-        List<AntiAliasingMode> modes = AntiAliasingMode.implementedModes();
+        List<AntiAliasingMode> modes = AntiAliasingMode.selectableModes();
         int visibleRows = visibleRows(modes.size());
         if (isScrollbarClick(mouseX, mouseY, modes.size(), visibleRows)) {
             if (event.button() == 0) {
@@ -223,7 +223,7 @@ public final class AntiAliasingModeDropdownOverlay extends AbstractWidget {
         }
 
         if (draggingScrollbar && event.button() == 0) {
-            List<AntiAliasingMode> modes = AntiAliasingMode.implementedModes();
+            List<AntiAliasingMode> modes = AntiAliasingMode.selectableModes();
             int visibleRows = visibleRows(modes.size());
             DropdownScrollbar.Metrics metrics = scrollbarMetrics(modes.size(), visibleRows);
             firstVisibleIndex = DropdownScrollbar.indexForDrag(
@@ -341,7 +341,7 @@ public final class AntiAliasingModeDropdownOverlay extends AbstractWidget {
     }
 
     private int maxFirstVisibleIndex() {
-        int modeCount = AntiAliasingMode.implementedModes().size();
+        int modeCount = AntiAliasingMode.selectableModes().size();
         return Math.max(0, modeCount - visibleRows(modeCount));
     }
 
