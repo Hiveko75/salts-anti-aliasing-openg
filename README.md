@@ -1,3 +1,29 @@
+# Salt's Anti Aliasing: Vanilla Finest build (Minecraft 26.1.2)
+
+**This is a modified version of [Salt's Anti Aliasing](https://modrinth.com/mod/salts-anti-aliasing) by Salt and
+Fries** ([source](https://github.com/Salt-and-Fries/salt-s-anti-aliasing), branch `fabric-26.1.2`, version 0.1.2).
+It is not the original mod; please do not report problems with this build to Salt.
+
+On Minecraft 26.1.2 the mod is still Salt's OpenGL version 0.1.2 (her 1.1 builds for this Minecraft version need
+VulkanMod). This build makes the same changes as the Vanilla Finest builds for 26.3 and 26.2:
+
+- **FXAA only:** Off and FXAA are the only choices; a saved mode of another kind runs as FXAA. The sliders of the
+  other modes and sharpening are not shown.
+- **Off while an Iris shader pack is in use.** The saved setting is kept and works again without the shader pack.
+- **No colour bands with cbbg:** FXAA rounds its result with a small noise instead of plain rounding.
+
+See `CHANGELOG.md`. It was made for the [Vanilla Finest](https://github.com/Hiveko75) modpacks. Branches: `main`
+(Minecraft 26.3), `mc26.2` (Minecraft 26.2), `mc26.1.2` (Minecraft 26.1.2).
+
+**Licence: MIT.** The original repository's licence file said "All rights reserved" while the Modrinth page says
+MIT. Asked about it on 30 November 2026, Salt answered that the mod is meant to be MIT and that it may be used
+and edited freely, and that she will change the licence on GitHub. This repository therefore carries the MIT
+licence text with her copyright.
+
+The original README follows.
+
+---
+
 # Salt's Anti Aliasing
 
 Salt's Anti Aliasing is a client-side Fabric mod that adds anti-aliasing, sharpening, and spatial upscaling controls to Minecraft.

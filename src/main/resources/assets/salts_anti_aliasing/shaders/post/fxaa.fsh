@@ -34,6 +34,16 @@ in vec2 texCoord;
 
 out vec4 fragColor;
 
+// Vanilla Finest: the result goes into an 8-bit working copy. Rounding it with a small noise (less than one
+// brightness step) keeps the smooth gradients of a main picture with more colour depth (cbbg's 16-bit one);
+// plain rounding would bring back the colour bands there. A value that already sits on an 8-bit step stays
+// exactly as it is, so with an 8-bit main picture only the pixels this pass changed can differ, by one step.
+vec4 saltDither(vec4 color) {
+    vec3 c = clamp(color.rgb, 0.0, 1.0);
+    float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    return vec4(floor(c * 255.0 + noise) / 255.0, color.a);
+}
+
 float luma(vec3 color) {
     return dot(color, vec3(0.299, 0.587, 0.114));
 }
@@ -115,7 +125,7 @@ void main() {
 
     float threshold = max(EdgeThresholdMin, mix(EdgeThreshold * 0.45, EdgeThreshold * 1.05, clamp(variance * 8.0, 0.0, 1.0)));
     if (edgeSignal < threshold) {
-        fragColor = vec4(rgbM, 1.0);
+        fragColor = saltDither(vec4(rgbM, 1.0));
         return;
     }
 
@@ -126,7 +136,7 @@ void main() {
 
     float directionLength = length(direction);
     if (directionLength < 1e-4) {
-        fragColor = vec4(rgbM, 1.0);
+        fragColor = saltDither(vec4(rgbM, 1.0));
         return;
     }
 
@@ -154,5 +164,5 @@ void main() {
     vec3 resolved = mix(subpixelBlendColor, directionalBlend, clamp(0.52 + edgeSignal * 0.72 + subpixelAlias * 0.28, 0.0, 1.0));
     resolved = clamp(resolved, localMin - vec3(0.03), localMax + vec3(0.03));
     resolved = mix(rgbM, resolved, blendAmount);
-    fragColor = vec4(resolved, 1.0);
+    fragColor = saltDither(vec4(resolved, 1.0));
 }

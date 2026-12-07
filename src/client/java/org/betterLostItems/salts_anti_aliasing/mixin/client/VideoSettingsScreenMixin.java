@@ -177,17 +177,14 @@ public abstract class VideoSettingsScreenMixin extends OptionsSubScreen {
      * @param weatherWidget weather widget value supplied by the caller or Minecraft callback
      */
     private void saltsAntiAliasing$addPackedControlRows(AbstractWidget weatherWidget) {
+        // Vanilla Finest: FXAA only; the sharpness, MSAA, SSAA and upscale sliders are not shown.
         List<AbstractWidget> widgets = new ArrayList<>();
-        widgets.add(saltsAntiAliasing$sharpnessSlider);
         widgets.add(saltsAntiAliasing$modeButton);
-        widgets.add(saltsAntiAliasing$msaaSlider);
-        widgets.add(saltsAntiAliasing$ssaaSlider);
 
         if (weatherWidget != null) {
             widgets.add(weatherWidget);
         }
 
-        widgets.add(saltsAntiAliasing$upscaleSlider);
         this.list.addSmall(widgets);
     }
 

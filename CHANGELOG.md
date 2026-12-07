@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.2+vf.1: FXAA only, no colour bands with cbbg, off with shader packs (Minecraft 26.1.2)
+
+Based on Salt's 0.1.2 for Minecraft 26.1.2 (branch `fabric-26.1.2`, the source of the 0.1.2 jar on Modrinth: same
+classes and the same asset files). The same three changes as 1.1+opengl.2 on 26.3 and 26.2:
+
+- **FXAA only.** Off and FXAA are the only modes in the lists (`AntiAliasingMode.selectableModes`, Sodium's page);
+  a saved mode of another kind runs as FXAA (`RenderRuntime.vanillaFinestMode`), and the mode key and the button in
+  Video Settings switch between Off and FXAA. Sharpening and the debug views are always off; the sharpness, MSAA,
+  SSAA and upscale sliders are not shown (Video Settings, the mod's own screen and Sodium's page). The scene
+  controllers, the pass plan and the post effects all get the same effective settings
+  (`RenderRuntime.effectiveConfigSnapshot`), so a saved MSAA, SSAA or TAA no longer replaces the scene target. The
+  other modes stay in the code. The FXAA values are the ones in `fxaa.json`, as before.
+- **Off while an Iris shader pack is in use** (`compat.IrisShaders`, Iris' public API by reflection; if Iris is
+  installed but its API cannot be read, Salt stays off). The saved setting is kept and works again as soon as the
+  shader pack is switched off; the pass plan is rebuilt and the log says so when that happens.
+- **Rounding noise:** the last pass of FXAA, SMAA and sharpening (`fxaa.fsh`, `smaa_neighborhood_blend.fsh`,
+  `nis_sharpen.fsh`) rounds its result into the 8-bit working copy with a noise of less than one brightness step
+  instead of plain rounding, so cbbg's 16-bit main picture keeps its smooth gradients in dark places. A value
+  already on an 8-bit step stays exactly as it is.
+- MIT licence (see `README.md`), version `0.1.2+vf.1`, jar `salts-anti-aliasing-mc26.1.2-0.1.2+vf.1.jar`, build
+  workflow.
+
 ## Current Features
 
 ### Anti-Aliasing And Image Modes

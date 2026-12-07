@@ -1,0 +1,43 @@
+# Started by hand only (Actions -> Run workflow): no builds on pushes or pull requests.
+# Without "release" it only builds an artifact; with a tag name it also publishes a GitHub release.
+name: Build
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Tag for a GitHub release (empty: artifact only)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: chmod +x gradlew && ./gradlew build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: salts-anti-aliasing-opengl
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+          retention-days: 14
+          if-no-files-found: error
+      - name: Release
+        if: ${{ inputs.release != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release }}
+        run: |
+          rm -f build/libs/*-sources.jar
+          gh release create "$TAG" build/libs/*.jar --target "$GITHUB_SHA" \
+            --title "Salt's Anti Aliasing 0.1.2, Vanilla Finest build 1 (Minecraft 26.1.2)" \
+            --notes "Modified version of Salt's Anti Aliasing 0.1.2 by Salt and Fries (MIT), made for the Vanilla Finest modpack: Off and FXAA are the only modes, nothing runs while an Iris shader pack is in use, and FXAA rounds its result with a small noise so cbbg keeps dark places free of colour bands. See CHANGELOG.md."

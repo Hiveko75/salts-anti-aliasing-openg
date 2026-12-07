@@ -136,6 +136,11 @@ public enum AntiAliasingMode {
         return IMPLEMENTED_MODES;
     }
 
+    /** Vanilla Finest: the modes that can be chosen, Off and FXAA (the others stay in the code). */
+    public static List<AntiAliasingMode> selectableModes() {
+        return List.of(OFF, FXAA);
+    }
+
     /**
      * Clamps implemented to the supported range before it can affect rendering.
      * @param mode anti-aliasing mode requested by UI, hotkey, or loaded config

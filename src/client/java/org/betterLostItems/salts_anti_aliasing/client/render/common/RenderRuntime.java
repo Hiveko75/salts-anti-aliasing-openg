@@ -1,6 +1,7 @@
 package org.betterLostItems.salts_anti_aliasing.client.render.common;
 
 import org.betterLostItems.salts_anti_aliasing.SaltsAntiAliasing;
+import org.betterLostItems.salts_anti_aliasing.client.compat.IrisShaders;
 import org.betterLostItems.salts_anti_aliasing.client.compat.LoadedMods;
 import org.betterLostItems.salts_anti_aliasing.client.config.AntiAliasingMode;
 import org.betterLostItems.salts_anti_aliasing.client.config.AntiAliasingConfig;
@@ -43,6 +44,7 @@ public final class RenderRuntime {
     private final PerformanceMetricsRecorder performanceMetricsRecorder;
     private PipelinePlan currentPlan;
     private boolean loggedSodiumMsaaFallback;
+    private boolean shaderPackInUse;
 
     /**
      * Creates a render runtime instance with the collaborators or initial state supplied by the
@@ -109,7 +111,33 @@ public final class RenderRuntime {
      * @return currently selected anti-aliasing mode
      */
     public AntiAliasingMode activeMode() {
-        return configManager.mode();
+        return vanillaFinestMode(configManager.mode());
+    }
+
+    /**
+     * Vanilla Finest: only FXAA (or Off) runs. A saved mode of another kind (MSAA, SSAA, SMAA, TAA, the upscalers,
+     * sharpening) is treated as FXAA; sharpening and the debug views are off. The other modes stay in the code but
+     * cannot be chosen (AntiAliasingMode.selectableModes).
+     */
+    public static AntiAliasingMode vanillaFinestMode(AntiAliasingMode mode) {
+        return mode == null || mode == AntiAliasingMode.OFF ? AntiAliasingMode.OFF : AntiAliasingMode.FXAA;
+    }
+
+    /**
+     * Vanilla Finest: the configuration the render code works with. Nothing runs while an Iris shader pack draws
+     * the scene (see IrisShaders); otherwise FXAA only, without sharpening or debug views. The saved settings are
+     * not changed.
+     */
+    private AntiAliasingConfig effectiveConfigSnapshot() {
+        AntiAliasingConfig config = configManager.snapshot();
+        if (IrisShaders.packInUse()) {
+            config.mode = AntiAliasingMode.OFF;
+        } else {
+            config.mode = resolveSupportedMode(vanillaFinestMode(config.mode));
+        }
+        config.sharpenStrength = 0.0f;
+        config.debugViewsEnabled = false;
+        return config;
     }
 
     /**
@@ -126,7 +154,8 @@ public final class RenderRuntime {
      * @return cycle mode produced by this helper
      */
     public AntiAliasingMode cycleMode() {
-        return setMode(nextSupportedMode(activeMode()));
+        // Vanilla Finest: the key and the video settings button switch between Off and FXAA.
+        return setMode(activeMode() == AntiAliasingMode.OFF ? AntiAliasingMode.FXAA : AntiAliasingMode.OFF);
     }
 
     /**
@@ -251,7 +280,7 @@ public final class RenderRuntime {
      * @return whether the operation or state is enabled
      */
     public boolean debugViewsEnabled() {
-        return configManager.snapshot().debugViewsEnabled;
+        return false; // Vanilla Finest: no debug views (see effectiveConfigSnapshot)
     }
 
     /**
@@ -280,7 +309,7 @@ public final class RenderRuntime {
      * Applies post-processing that should affect only the 3D scene, not menus or HUD text.
      */
     public void applyScenePostProcessing(GameRenderer gameRenderer) {
-        scenePostProcessor.apply(gameRenderer, configManager.snapshot());
+        scenePostProcessor.apply(gameRenderer, effectiveConfigSnapshot());
     }
 
     /**
@@ -303,9 +332,19 @@ public final class RenderRuntime {
      * Gives the OpenGL controllers a chance to redirect scene rendering.
      */
     public void beginSceneRendering(GameRenderer gameRenderer) {
+        boolean packNow = IrisShaders.packInUse();
+        if (packNow != shaderPackInUse) {
+            // Vanilla Finest: an Iris shader pack was switched on or off; plan the passes again for the new state.
+            shaderPackInUse = packNow;
+            SaltsAntiAliasing.LOGGER.info(packNow
+                    ? "Iris shader pack in use: anti-aliasing is off until it is switched off"
+                    : "Iris shader pack switched off: anti-aliasing runs again");
+            rebuildPipeline();
+        }
         if (backend.type() == RenderBackendType.OPENGL) {
-            OpenGlSceneScaleController.instance().beginSceneRendering(gameRenderer, configManager.snapshot());
-            OpenGlSceneMsaaController.instance().beginSceneRendering(gameRenderer, configManager.snapshot());
+            AntiAliasingConfig config = effectiveConfigSnapshot();
+            OpenGlSceneScaleController.instance().beginSceneRendering(gameRenderer, config);
+            OpenGlSceneMsaaController.instance().beginSceneRendering(gameRenderer, config);
         }
     }
 
@@ -314,8 +353,9 @@ public final class RenderRuntime {
      */
     public void endSceneRendering(GameRenderer gameRenderer) {
         if (backend.type() == RenderBackendType.OPENGL) {
-            OpenGlSceneMsaaController.instance().endSceneRendering(gameRenderer, configManager.snapshot());
-            OpenGlSceneScaleController.instance().endSceneRendering(gameRenderer, configManager.snapshot());
+            AntiAliasingConfig config = effectiveConfigSnapshot();
+            OpenGlSceneMsaaController.instance().endSceneRendering(gameRenderer, config);
+            OpenGlSceneScaleController.instance().endSceneRendering(gameRenderer, config);
         }
     }
 
@@ -323,7 +363,7 @@ public final class RenderRuntime {
      * Recomputes the backend-neutral pass plan after a mode or quality setting changes.
      */
     public void rebuildPipeline() {
-        currentPlan = planner.plan(backend, configManager.snapshot());
+        currentPlan = planner.plan(backend, effectiveConfigSnapshot());
         passManager.replaceAll(currentPlan.passes());
         backend.declareTargets(currentPlan.targets());
         SaltsAntiAliasing.LOGGER.info(

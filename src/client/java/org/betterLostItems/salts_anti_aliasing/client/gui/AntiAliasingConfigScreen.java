@@ -51,13 +51,8 @@ public final class AntiAliasingConfigScreen extends OptionsSubScreen {
         ssaaSlider = new SsaaScaleSliderWidget(runtime);
         upscaleSlider = new SpatialUpscaleQualitySliderWidget(runtime);
 
-        list.addSmall(List.of(
-                modeButton,
-                sharpnessSlider,
-                msaaSlider,
-                ssaaSlider,
-                upscaleSlider
-        ));
+        // Vanilla Finest: FXAA only; the sharpness, MSAA, SSAA and upscale sliders are not shown.
+        list.addSmall(List.of(modeButton));
         refreshControlAvailability(runtime.activeMode());
     }
 

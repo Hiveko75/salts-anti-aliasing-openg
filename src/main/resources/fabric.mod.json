@@ -3,11 +3,11 @@
   "id": "salts_anti_aliasing",
   "version": "${version}",
   "name": "Salt's Anti Aliasing",
-  "description": "Client-side anti-aliasing, sharpening, and upscale pipeline foundation for Minecraft.",
+  "description": "Client-side anti-aliasing, sharpening, and upscale pipeline foundation for Minecraft. Vanilla Finest build: FXAA only, off while an Iris shader pack is in use, no colour bands with cbbg (modified version by Hiveko).",
   "icon": "assets/salts_anti_aliasing/icon.png",
   "authors": [],
   "contact": {},
-  "license": "All-Rights-Reserved",
+  "license": "MIT",
   "environment": "client",
   "entrypoints": {
     "fabric-datagen": [
