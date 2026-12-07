@@ -39,5 +39,5 @@ jobs:
         run: |
           rm -f build/libs/*-sources.jar
           gh release create "$TAG" build/libs/*.jar --target "$GITHUB_SHA" \
-            --title "Salt's Anti Aliasing 1.1, OpenGL build 1 (Minecraft 26.3)" \
-            --notes "Modified version of Salt's Anti Aliasing 1.1 by Salt and Fries (MIT): FXAA, SMAA and sharpening also work on Minecraft's OpenGL graphics API. See README.md and CHANGELOG.md."
+            --title "Salt's Anti Aliasing 1.1, OpenGL build 2 (Minecraft 26.3)" \
+            --notes "Modified version of Salt's Anti Aliasing 1.1 by Salt and Fries (MIT), made for the Vanilla Finest modpack: FXAA works on both of Minecraft's graphics APIs (OpenGL and Vulkan), Off and FXAA are the only modes, nothing runs while an Iris shader pack is in use, and FXAA rounds its result with a small noise so cbbg keeps dark places free of colour bands. See CHANGELOG.md."
