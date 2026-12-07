@@ -1,7 +1,14 @@
 # Changelog
 
-## 1.1+opengl.2: no colour bands with cbbg, off with shader packs (Minecraft 26.3)
+## 1.1+opengl.2: FXAA only, no colour bands with cbbg, off with shader packs (Minecraft 26.3)
 
+- **FXAA only.** Off and FXAA are the only modes that can be chosen (`AntiAliasingMode.selectableModes`); a saved
+  mode of another kind runs as FXAA (`RenderRuntime.vanillaFinestMode`), and sharpening and the debug views are always
+  off. The sharpness slider in Video Settings and the sharpener choices are gone; FXAA's own settings stay (subpixel,
+  and with Advanced on also edge threshold and minimum contrast). The other modes stay in the code. Found with cbbg:
+  MSAA stopped with "Vulkan MSAA resolve source and destination formats differ" (cbbg's 16-bit main picture).
+- A log line "FXAA values sent to the shader: ..." each time the FXAA values change, to check that the sliders reach
+  the shader.
 - While an Iris shader pack is in use, nothing runs: the effective mode is Off, sharpening 0 and the debug views
   off (`compat.IrisShaders`, Iris' public API by reflection; `RenderRuntime.effectiveConfigSnapshot` and
   `applyScenePostProcessing`). Shader packs draw the whole scene and most bring their own anti-aliasing, so FXAA or

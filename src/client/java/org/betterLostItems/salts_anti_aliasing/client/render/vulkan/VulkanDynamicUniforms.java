@@ -34,10 +34,26 @@ public final class VulkanDynamicUniforms {
     private VulkanDynamicUniforms() {
     }
 
+    private static float loggedSubpixel = Float.NaN, loggedEdge = Float.NaN, loggedContrast = Float.NaN;
+
+    /** Vanilla Finest: one log line whenever other FXAA values are sent to the shader (to check the sliders). */
+    private static void logFxaa(RenderTuning t) {
+        if (t.fxaaSubpixel == loggedSubpixel && t.fxaaEdgeThreshold == loggedEdge && t.fxaaMinContrast == loggedContrast) {
+            return;
+        }
+        loggedSubpixel = t.fxaaSubpixel;
+        loggedEdge = t.fxaaEdgeThreshold;
+        loggedContrast = t.fxaaMinContrast;
+        org.betterLostItems.salts_anti_aliasing.SaltsAntiAliasing.LOGGER.info(
+                "FXAA values sent to the shader: subpixel {}, edge threshold {}, minimum contrast {}",
+                t.fxaaSubpixel, t.fxaaEdgeThreshold, t.fxaaMinContrast);
+    }
+
     public static void updateTuning(PostChain chain, AntiAliasingConfig config) {
         RenderTuning t=config.tuning;
         for(PostPass pass:((PostChainAccessor)chain).saltsAntiAliasing$passes()){
             Map<String,GpuBuffer> uniforms=((PostPassAccessor)pass).saltsAntiAliasing$customUniforms();
+            if (uniforms.containsKey("FxaaConfig")) logFxaa(t);
             updateUniformBuffer(uniforms,"FxaaConfig",b->{b.putFloat(t.fxaaSubpixel);b.putFloat(t.fxaaEdgeThreshold);b.putFloat(t.fxaaMinContrast);});
             updateUniformBuffer(uniforms,"SmaaConfig",b->{
                 b.putFloat(t.smaaThreshold);

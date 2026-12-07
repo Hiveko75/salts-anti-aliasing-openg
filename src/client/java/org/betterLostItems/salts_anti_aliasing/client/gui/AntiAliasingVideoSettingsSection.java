@@ -98,6 +98,9 @@ public final class AntiAliasingVideoSettingsSection {
             RenderRuntime runtime, AntiAliasingMode activeMode) {
         List<AbstractWidget> controls = new ArrayList<>();
         for (ControlKind controlKind : controlLayout(activeMode)) {
+            if (controlKind == ControlKind.SHARPNESS) {
+                continue; // Vanilla Finest: FXAA only, no sharpening slider
+            }
             controls.add(createControl(runtime, controlKind));
         }
         return controls;

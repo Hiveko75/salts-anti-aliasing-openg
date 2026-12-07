@@ -121,7 +121,16 @@ public final class RenderRuntime {
      * Returns the saved mode, even when Vulkan is inactive and rendering is blocked.
      */
     public AntiAliasingMode activeMode() {
-        return configManager.mode();
+        return vanillaFinestMode(configManager.mode());
+    }
+
+    /**
+     * Vanilla Finest: only FXAA (or Off) runs. A saved mode of another kind (MSAA, SMAA, TAA, the upscalers…) is
+     * treated as FXAA; sharpening and the debug views are off. The other modes stay in the code but cannot be
+     * chosen (AntiAliasingMode.selectableModes).
+     */
+    public static AntiAliasingMode vanillaFinestMode(AntiAliasingMode mode) {
+        return mode == null || mode == AntiAliasingMode.OFF ? AntiAliasingMode.OFF : AntiAliasingMode.FXAA;
     }
 
     /**
@@ -654,17 +663,15 @@ public final class RenderRuntime {
             config.sharpenStrength = 0.0f;
             config.debugViewsEnabled = false;
             config.tuning.debugView = RenderTuning.DebugView.NONE;
-        } else if (config.mode == AntiAliasingMode.DLSS_SUPER_RESOLUTION && !canConfigureMode(config.mode)) {
-            config.mode = AntiAliasingMode.OFF;
-            config.sharpenStrength = 0.0f;
-            config.debugViewsEnabled = false;
-            config.tuning.debugView = RenderTuning.DebugView.NONE;
         } else if (!canUseAntiAliasing()) {
             config.mode = AntiAliasingMode.OFF;
         } else {
-            config.mode = resolveSupportedMode(config.mode);
+            // Vanilla Finest: FXAA only, without sharpening or debug views.
+            config.mode = resolveSupportedMode(vanillaFinestMode(config.mode));
+            config.sharpenStrength = 0.0f;
+            config.debugViewsEnabled = false;
+            config.tuning.debugView = RenderTuning.DebugView.NONE;
         }
-
         return config;
     }
 

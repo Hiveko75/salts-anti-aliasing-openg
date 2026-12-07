@@ -15,7 +15,7 @@ final class MethodTuningControls {
 
     static void add(OptionsList list, RenderRuntime runtime, boolean advanced) {
         AntiAliasingConfig config = runtime.configSnapshot();
-        AntiAliasingMode mode = config.mode;
+        AntiAliasingMode mode = runtime.activeMode(); // Vanilla Finest: Off or FXAA only
         // The validated Streamline 2.14.1 / DLSS 310.9.1 runtime supports K/M/L on all RTX GPUs.
         // Older RTX cards run M/L more slowly; they must not be incorrectly filtered out.
         if (advanced && mode.usesDlssQualityControl()) {
@@ -96,7 +96,8 @@ final class MethodTuningControls {
         }
         for (var setting : NumericTuningSetting.forMode(mode, advanced))
             add(list, new TuningSliderWidget(runtime, setting));
-        if (advanced && !mode.usesNativeFsrSharpening()) {
+        // Vanilla Finest: no sharpening, so its sharpener choice and limit are not offered.
+        if (false && advanced && !mode.usesNativeFsrSharpening()) {
             cycle(
                     list,
                     runtime,

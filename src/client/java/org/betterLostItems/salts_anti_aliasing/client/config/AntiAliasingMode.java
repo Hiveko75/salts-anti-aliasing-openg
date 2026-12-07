@@ -44,8 +44,9 @@ public enum AntiAliasingMode {
             FSR1_UPSCALE,
             TAA
     );
-    private static final List<AntiAliasingMode> SELECTABLE_MODES = IMPLEMENTED_MODES.stream()
-            .filter(mode -> mode != FSR3_SUPER_RESOLUTION_FRAME_GENERATION).toList();
+    // Vanilla Finest: only Off and FXAA can be chosen (the other modes stay in the code, saved ones run as FXAA;
+    // see RenderRuntime.vanillaFinestMode).
+    private static final List<AntiAliasingMode> SELECTABLE_MODES = List.of(OFF, FXAA);
 
     /** Frame generation is an FSR3 setting; its serialized internal mode remains supported. */
     public AntiAliasingMode selectionMode() {

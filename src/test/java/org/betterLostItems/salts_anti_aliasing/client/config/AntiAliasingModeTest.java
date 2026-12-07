@@ -12,7 +12,14 @@ final class AntiAliasingModeTest {
         assertFalse(AntiAliasingMode.selectableModes().contains(fg));
         assertEquals(fg,AntiAliasingMode.clampImplemented(fg));
         assertEquals(AntiAliasingMode.FSR3_SUPER_RESOLUTION,fg.selectionMode());
-        assertEquals(AntiAliasingMode.FSR1_UPSCALE,fg.nextImplemented());
+        assertEquals(AntiAliasingMode.OFF,fg.nextImplemented()); // Vanilla Finest: only Off and FXAA can be chosen
+    }
+
+    @Test
+    void onlyOffAndFxaaCanBeChosen() {
+        assertEquals(java.util.List.of(AntiAliasingMode.OFF, AntiAliasingMode.FXAA), AntiAliasingMode.selectableModes());
+        assertEquals(AntiAliasingMode.FXAA, AntiAliasingMode.OFF.nextImplemented());
+        assertEquals(AntiAliasingMode.OFF, AntiAliasingMode.FXAA.nextImplemented());
     }
     @Test
     void hidesSharpeningCombinationModes() {
