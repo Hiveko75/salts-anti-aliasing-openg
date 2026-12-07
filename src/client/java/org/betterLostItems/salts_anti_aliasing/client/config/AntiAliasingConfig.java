@@ -30,6 +30,8 @@ public final class AntiAliasingConfig {
     private Float legacyFsrSharpness;
     public boolean keepHudAtNativeResolution = true;
     public boolean debugViewsEnabled = false;
+    /** Vanilla Finest: whether the settings screen shows its advanced controls (remembered between openings). */
+    public boolean advancedControls = false;
     public boolean recordMetrics = false;
     public String dlssBridgePath = "";
     public String dlssPluginPath = "";
@@ -60,6 +62,7 @@ public final class AntiAliasingConfig {
         copy.tuning = tuning == null ? new RenderTuning() : tuning.copy();
         copy.keepHudAtNativeResolution = keepHudAtNativeResolution;
         copy.debugViewsEnabled = debugViewsEnabled;
+        copy.advancedControls = advancedControls;
         copy.recordMetrics = recordMetrics;
         copy.dlssBridgePath = dlssBridgePath;
         copy.dlssPluginPath = dlssPluginPath;

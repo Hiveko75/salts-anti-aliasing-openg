@@ -9,6 +9,8 @@
   MSAA stopped with "Vulkan MSAA resolve source and destination formats differ" (cbbg's 16-bit main picture).
 - A log line "FXAA values sent to the shader: ..." each time the FXAA values change, to check that the sliders reach
   the shader.
+- The settings screen remembers its Advanced switch (`advancedControls` in the config file). Before, it was off again
+  each time the screen was opened, so the edge threshold and minimum contrast sliders seemed to have gone.
 - While an Iris shader pack is in use, nothing runs: the effective mode is Off, sharpening 0 and the debug views
   off (`compat.IrisShaders`, Iris' public API by reflection; `RenderRuntime.effectiveConfigSnapshot` and
   `applyScenePostProcessing`). Shader packs draw the whole scene and most bring their own anti-aliasing, so FXAA or

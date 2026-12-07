@@ -29,7 +29,13 @@ public final class AntiAliasingConfigScreen extends OptionsSubScreen {
     private AntiAliasingModeDropdownOverlay dropdownOverlay;
     private AntiAliasingMode displayedMode = AntiAliasingMode.OFF;
     private boolean dropdownExpanded;
-    private boolean advanced;
+    private boolean advanced = rememberedAdvanced();
+
+    /** Vanilla Finest: the Advanced switch keeps its state when the screen is closed and opened again. */
+    private static boolean rememberedAdvanced() {
+        RenderRuntime runtime = SaltsAntiAliasingClient.runtimeOrNull();
+        return runtime != null && runtime.configSnapshot().advancedControls;
+    }
     private Button statusButton;
     private Button allocationButton;
     private Button frameGenerationStatusButton;
@@ -110,6 +116,8 @@ public final class AntiAliasingConfigScreen extends OptionsSubScreen {
                                                 advanced ? "options.on" : "options.off")),
                                 b -> {
                                     advanced = !advanced;
+                                    boolean remembered = advanced;
+                                    runtime.editSettingsLive(config -> config.advancedControls = remembered);
                                     rebuildPreservingScroll();
                                 })
                         .width(this.list.getRowWidth())
