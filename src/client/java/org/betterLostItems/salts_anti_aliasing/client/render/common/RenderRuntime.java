@@ -358,6 +358,7 @@ public final class RenderRuntime {
     }
 
     public void applyScenePostProcessing(GameRenderer gameRenderer) {
+        if (org.betterLostItems.salts_anti_aliasing.client.compat.IrisShaders.packInUse()) return; // Vanilla Finest: off while an Iris shader pack is in use
         rebuildPipelineIfBackendReady();
         if (!canUseAntiAliasing()) {
             return;
@@ -410,7 +411,20 @@ public final class RenderRuntime {
         FsrRuntime.instance().shutdown();
     }
 
+    private boolean shaderPackInUse;
+
     public void beginSceneRendering(GameRenderer gameRenderer) {
+        boolean packNow = org.betterLostItems.salts_anti_aliasing.client.compat.IrisShaders.packInUse();
+        if (packNow != shaderPackInUse) {
+            // Vanilla Finest: an Iris shader pack was switched on or off; plan the passes again for the new state.
+            shaderPackInUse = packNow;
+            SaltsAntiAliasing.LOGGER.info(packNow
+                    ? "Iris shader pack in use: anti-aliasing and sharpening are off until it is switched off"
+                    : "Iris shader pack switched off: anti-aliasing and sharpening run again");
+            if (canUseAntiAliasing()) {
+                rebuildPipeline();
+            }
+        }
         rebuildPipelineIfBackendReady();
         AntiAliasingConfig config = vulkanConfigSnapshot();
         VulkanSceneMsaaController.instance().beginSceneRendering(gameRenderer, config);
@@ -482,7 +496,12 @@ public final class RenderRuntime {
 
     private AntiAliasingConfig effectiveConfigSnapshot() {
         AntiAliasingConfig config = configManager.snapshot();
-        if (!canUseAntiAliasing()) {
+        if (org.betterLostItems.salts_anti_aliasing.client.compat.IrisShaders.packInUse()) {
+            // Vanilla Finest: nothing runs while an Iris shader pack draws the scene (see IrisShaders).
+            config.mode = AntiAliasingMode.OFF;
+            config.sharpenStrength = 0.0f;
+            config.debugViewsEnabled = false;
+        } else if (!canUseAntiAliasing()) {
             config.mode = AntiAliasingMode.OFF;
         } else {
             config.mode = resolveSupportedMode(config.mode);
