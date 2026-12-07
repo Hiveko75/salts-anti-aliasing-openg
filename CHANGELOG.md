@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1+opengl.2: no colour bands with cbbg (Minecraft 26.2)
+
+- FXAA, SMAA and the sharpening write their result into an 8-bit working copy (the post chain's internal target)
+  before it is copied back into the main picture. With cbbg, whose main picture has 16-bit colour, plain rounding
+  there brought back the colour bands in dark places. The last pass of each (`fxaa.fsh`,
+  `smaa_neighborhood_blend.fsh`, `nis_sharpen.fsh`) now rounds with a small noise of less than one brightness step
+  (interleaved gradient noise, no texture). A value already on an 8-bit step stays exactly as it is, so cbbg's
+  own dither leaves these pixels unchanged, and with an 8-bit main picture only the pixels a pass changed can
+  differ, by one step. The working copy stays 8-bit, so there is no extra memory traffic.
+
 ## 1.1+opengl.1: OpenGL post-effect modes (Minecraft 26.2)
 
 - FXAA, SMAA, SMAA + sharpening and the sharpening slider also work on Minecraft's OpenGL graphics API. They run
