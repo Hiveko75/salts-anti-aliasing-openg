@@ -7,7 +7,7 @@
   `applyScenePostProcessing`). Shader packs draw the whole scene and most bring their own anti-aliasing, so FXAA or
   SMAA only ran a second time on the pack's finished picture. The saved settings are kept and work again as soon as
   the shader pack is switched off; the pass plan is rebuilt when that happens. If Iris is installed but its API
-  cannot be read, Salt stays off.
+  cannot be read, Salt stays off. On Vulkan, where Iris runs no shader packs, the check is skipped.
 - FXAA, SMAA and the sharpening write their result into an 8-bit working copy (the post chain's internal target)
   before it is copied back into the main picture. With cbbg, whose main picture has 16-bit colour, plain rounding
   there brought back the colour bands in dark places. The last pass of each (`fxaa.fsh`,
