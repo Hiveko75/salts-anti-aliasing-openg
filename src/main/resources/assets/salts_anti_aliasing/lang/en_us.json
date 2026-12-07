@@ -216,5 +216,6 @@
   "options.salts_anti_aliasing.value.msaa_4x": "4x MSAA",
   "options.salts_anti_aliasing.value.msaa_8x": "8x MSAA",
   "options.salts_anti_aliasing.tuning.hand_alpha_to_coverage": "Hand cutout coverage",
-  "options.salts_anti_aliasing.tuning.hand_alpha_to_coverage.tooltip": "Uses multisample coverage for alpha-cutout hand and item materials, such as leaves. Blended materials retain their normal transparency."
+  "options.salts_anti_aliasing.tuning.hand_alpha_to_coverage.tooltip": "Uses multisample coverage for alpha-cutout hand and item materials, such as leaves. Blended materials retain their normal transparency.",
+  "screen.salts_anti_aliasing.status.shader_pack": "Off while a shader pack is in use"
 }

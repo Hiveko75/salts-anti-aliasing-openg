@@ -1,7 +1,14 @@
 # Changelog
 
-## 1.1+opengl.2: no colour bands with cbbg (Minecraft 26.3)
+## 1.1+opengl.2: no colour bands with cbbg, off with shader packs (Minecraft 26.3)
 
+- While an Iris shader pack is in use, nothing runs: the effective mode is Off, sharpening 0 and the debug views
+  off (`compat.IrisShaders`, Iris' public API by reflection; `RenderRuntime.effectiveConfigSnapshot` and
+  `applyScenePostProcessing`). Shader packs draw the whole scene and most bring their own anti-aliasing, so FXAA or
+  SMAA only ran a second time on the pack's finished picture. The saved settings are kept and work again as soon as
+  the shader pack is switched off; the pass plan is rebuilt when that happens. The settings screen's status line
+  says "Off while a shader pack is in use" (`screen.salts_anti_aliasing.status.shader_pack`). If Iris is installed
+  but its API cannot be read, Salt stays off.
 - FXAA, SMAA and the sharpening write their result into an 8-bit working copy (the post chain's internal target)
   before it is copied back into the main picture. With cbbg, whose main picture has 16-bit colour, plain rounding
   there brought back the colour bands in dark places. The last pass of each (`fxaa.fsh`,

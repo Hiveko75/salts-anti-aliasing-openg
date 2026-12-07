@@ -180,6 +180,8 @@ public final class RenderRuntime {
         if (activeMode() == AntiAliasingMode.DLSS_SUPER_RESOLUTION && !dlssRuntimeStatus().ready())
             return dlssRuntimeStatus().message();
         if(!canUseAntiAliasing())return "Select Vulkan or OpenGL in Video Settings to use anti aliasing";
+        if(org.betterLostItems.salts_anti_aliasing.client.compat.IrisShaders.packInUse())
+            return net.minecraft.client.resources.language.I18n.get("screen.salts_anti_aliasing.status.shader_pack");
         if(Minecraft.getInstance().level==null)return "Ready - enter a world to preview";
         return RenderingHealth.describe(activeMode());
     }
@@ -472,6 +474,7 @@ public final class RenderRuntime {
 
     public void applyScenePostProcessing(GameRenderer gameRenderer) {
         if (frameGenerationPostEffectsApplied) return;
+        if (org.betterLostItems.salts_anti_aliasing.client.compat.IrisShaders.packInUse()) return; // Vanilla Finest: off while an Iris shader pack is in use
         rebuildPipelineIfBackendReady();
         if (!canUseAntiAliasing()) {
             return;
@@ -485,6 +488,7 @@ public final class RenderRuntime {
     }
 
     private boolean frameGenerationPostEffectsApplied;
+    private boolean shaderPackInUse;
 
     /** Finish the FG world input before native-resolution hand color is drawn over it. */
     public void beforeHandRendering(GameRenderer renderer) {
@@ -549,6 +553,17 @@ public final class RenderRuntime {
 
     public void beginSceneRendering(GameRenderer gameRenderer) {
         frameGenerationPostEffectsApplied = false;
+        boolean packNow = org.betterLostItems.salts_anti_aliasing.client.compat.IrisShaders.packInUse();
+        if (packNow != shaderPackInUse) {
+            // Vanilla Finest: an Iris shader pack was switched on or off; plan the passes again for the new state.
+            shaderPackInUse = packNow;
+            SaltsAntiAliasing.LOGGER.info(packNow
+                    ? "Iris shader pack in use: anti-aliasing and sharpening are off until it is switched off"
+                    : "Iris shader pack switched off: anti-aliasing and sharpening run again");
+            if (canUseAntiAliasing()) {
+                rebuildPipeline();
+            }
+        }
         rebuildPipelineIfBackendReady();
         AntiAliasingConfig sceneConfig = effectiveConfigSnapshot();
         AntiAliasingConfig config = vulkanConfigSnapshot();
@@ -633,7 +648,13 @@ public final class RenderRuntime {
     /** Rendering uses a native scene while a selected DLSS method awaits setup or restart. */
     public AntiAliasingConfig effectiveConfigSnapshot() {
         AntiAliasingConfig config = configManager.snapshot();
-        if (config.mode == AntiAliasingMode.DLSS_SUPER_RESOLUTION && !canConfigureMode(config.mode)) {
+        if (org.betterLostItems.salts_anti_aliasing.client.compat.IrisShaders.packInUse()) {
+            // Vanilla Finest: nothing runs while an Iris shader pack draws the scene (see IrisShaders).
+            config.mode = AntiAliasingMode.OFF;
+            config.sharpenStrength = 0.0f;
+            config.debugViewsEnabled = false;
+            config.tuning.debugView = RenderTuning.DebugView.NONE;
+        } else if (config.mode == AntiAliasingMode.DLSS_SUPER_RESOLUTION && !canConfigureMode(config.mode)) {
             config.mode = AntiAliasingMode.OFF;
             config.sharpenStrength = 0.0f;
             config.debugViewsEnabled = false;
