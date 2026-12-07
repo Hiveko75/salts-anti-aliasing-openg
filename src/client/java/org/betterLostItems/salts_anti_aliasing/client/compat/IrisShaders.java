@@ -13,8 +13,8 @@ import org.betterLostItems.salts_anti_aliasing.SaltsAntiAliasing;
  *
  * <p>Asked through Iris' public API ({@code net.irisshaders.iris.api.v0.IrisApi.getInstance().isShaderPackInUse()})
  * by reflection, so Iris stays optional. If Iris is installed but the API cannot be read, a pack is assumed to be in
- * use (Salt stays off rather than running on top of a shader pack). On Vulkan the answer is always no: Iris only
- * runs shader packs on OpenGL ("Iris cannot run when using Vulkan"), so the API is not even asked there.
+ * use (Salt stays off rather than running on top of a shader pack). Asked on OpenGL and on Vulkan alike: Iris 1.12
+ * runs shader packs on both (the same API answer, checked in 1.12.3).
  */
 public final class IrisShaders {
     private static final boolean IRIS_LOADED = FabricLoader.getInstance().isModLoaded("iris");
@@ -28,8 +28,7 @@ public final class IrisShaders {
 
     /** True while Iris has a shader pack in use. */
     public static boolean packInUse() {
-        if (!IRIS_LOADED
-                || !org.betterLostItems.salts_anti_aliasing.client.render.opengl.OpenGlRenderBackend.isOpenGlActive()) {
+        if (!IRIS_LOADED) {
             return false;
         }
         if (failed) {
