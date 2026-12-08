@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
     id 'maven-publish'
 }
 
@@ -16,9 +16,6 @@ loom {
     runs {
         client {
             runDir "run/${project.minecraft_version}"
-            if (project.hasProperty('dlssRuntimeDirectory')) {
-                vmArg "-Dsalts.dlss.pluginPath=${project.file(project.property('dlssRuntimeDirectory')).absolutePath}"
-            }
         }
     }
 
@@ -47,8 +44,9 @@ repositories {
         url = "https://maven.terraformersmc.com/releases/"
     }
     maven {
-        name = "CaffeineMC"
-        url = "https://maven.caffeinemc.net/releases"
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content { includeGroup "maven.modrinth" }
     }
 }
 
@@ -58,8 +56,8 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
-    compileOnly "net.caffeinemc:sodium-fabric-api:${project.sodium_api_version}"
+    compileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+    compileOnly "maven.modrinth:sodium:${project.sodium_version}"
 
     testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
@@ -67,7 +65,7 @@ dependencies {
 
 test {
     useJUnitPlatform()
-    jvmArgs '--enable-native-access=ALL-UNNAMED'
+    failOnNoDiscoveredTests = false
 }
 
 processResources {
@@ -80,20 +78,6 @@ processResources {
         expand "version": project.version,
                 "minecraft_version": project.minecraft_version,
                 "loader_version": project.loader_version
-    }
-
-    from("native/redist") {
-        into "assets/${project.archives_base_name.replace('-', '_')}/native"
-    }
-    // Remove stale files produced by older bundled-runtime builds. NVIDIA's runtime is now
-    // exclusively user supplied, including for runClient.
-    doFirst {
-        def previousBundle = destinationDir.toPath().resolve('assets/salts_anti_aliasing/native/dlss/windows-x86_64')
-        ['bundle.properties', 'sl.interposer.dll', 'sl.common.dll', 'sl.dlss.dll',
-         'nvngx_dlss.dll', 'NvLowLatencyVk.dll', 'LICENSE-NVIDIA-DLSS.txt',
-         'NOTICE.txt', 'END-USER-TERMS.txt'].each { name ->
-            java.nio.file.Files.deleteIfExists(previousBundle.resolve(name))
-        }
     }
 }
 
@@ -121,10 +105,6 @@ java {
 }
 
 jar {
-    // Defense against old generated resources or accidental SDK staging in redist.
-    exclude '**/nvngx_*.dll', '**/sl.*.dll', '**/NvLowLatencyVk.dll',
-            '**/native/dlss/**/bundle.properties'
-
     from("LICENSE.txt") {
         rename { "${it}_${project.archives_base_name}" }
     }
@@ -147,22 +127,3 @@ publishing {
         // retrieving dependencies.
     }
 }
-
-// Public builds must never contain NVIDIA's user-downloaded executable runtime.
-tasks.register('verifyPublicJar') {
-    dependsOn tasks.named('jar')
-    inputs.file(tasks.named('jar').flatMap { it.archiveFile })
-    doLast {
-        new java.util.zip.ZipFile(tasks.named('jar').get().archiveFile.get().asFile).withCloseable { zip ->
-            def names = zip.entries().collect { it.name }
-            def forbidden = names.findAll { name ->
-                def file = name.tokenize('/').last()
-                file ==~ /(?i)(nvngx_.*|sl\..*|NvLowLatencyVk)\.dll/
-            }
-            if (!forbidden.empty) throw new GradleException("NVIDIA runtime binaries cannot ship: ${forbidden}")
-            if (!names.contains('assets/salts_anti_aliasing/native/dlss/windows-x86_64/salts_dlss_bridge.dll'))
-                throw new GradleException("The mod's DLSS bridge is missing")
-        }
-    }
-}
-tasks.named('check') { dependsOn tasks.named('verifyPublicJar') }

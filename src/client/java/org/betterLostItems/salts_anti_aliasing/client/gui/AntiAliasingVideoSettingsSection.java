@@ -94,47 +94,10 @@ public final class AntiAliasingVideoSettingsSection {
         }
     }
 
+    /** Vanilla Finest build: Off or FXAA, whose sliders are on the settings screen; nothing else here. */
     private static List<AbstractWidget> secondaryControls(
             RenderRuntime runtime, AntiAliasingMode activeMode) {
-        List<AbstractWidget> controls = new ArrayList<>();
-        for (ControlKind controlKind : controlLayout(activeMode)) {
-            if (controlKind == ControlKind.SHARPNESS) {
-                continue; // Vanilla Finest: FXAA only, no sharpening slider
-            }
-            controls.add(createControl(runtime, controlKind));
-        }
-        return controls;
-    }
-
-    static List<ControlKind> controlLayout(AntiAliasingMode activeMode) {
-        return switch (activeMode) {
-            case MSAA ->
-                    List.of(
-                            ControlKind.SHARPNESS,
-                            ControlKind.MSAA_SAMPLES,
-                            ControlKind.MSAA_ALPHA_TO_COVERAGE);
-            case SSAA -> List.of(ControlKind.SHARPNESS, ControlKind.SSAA_SCALE);
-            case NIS_UPSCALE, FSR1_UPSCALE ->
-                    List.of(ControlKind.SHARPNESS, ControlKind.SPATIAL_UPSCALE_QUALITY);
-            case DLSS_SUPER_RESOLUTION -> List.of(ControlKind.SHARPNESS, ControlKind.DLSS_QUALITY);
-            case FSR2_SUPER_RESOLUTION,
-                            FSR3_SUPER_RESOLUTION,
-                            FSR3_SUPER_RESOLUTION_FRAME_GENERATION ->
-                    List.of(ControlKind.SHARPNESS, ControlKind.FSR_QUALITY);
-            default -> List.of(ControlKind.SHARPNESS);
-        };
-    }
-
-    private static AbstractWidget createControl(RenderRuntime runtime, ControlKind controlKind) {
-        return switch (controlKind) {
-            case SHARPNESS -> new SharpnessSliderWidget(runtime);
-            case MSAA_SAMPLES -> new MsaaSampleSliderWidget(runtime);
-            case MSAA_ALPHA_TO_COVERAGE -> MsaaAlphaToCoverageButton.create(runtime);
-            case SSAA_SCALE -> new SsaaScaleSliderWidget(runtime);
-            case SPATIAL_UPSCALE_QUALITY -> new SpatialUpscaleQualitySliderWidget(runtime);
-            case DLSS_QUALITY -> new DlssQualitySliderWidget(runtime);
-            case FSR_QUALITY -> new FsrQualitySliderWidget(runtime);
-        };
+        return new ArrayList<>();
     }
 
     private static Component dropdownLabel(AntiAliasingMode activeMode) {
@@ -150,14 +113,4 @@ public final class AntiAliasingVideoSettingsSection {
     }
 
     public record Controls(Button dropdownButton, List<AbstractWidget> secondaryControls) {}
-
-    enum ControlKind {
-        SHARPNESS,
-        MSAA_SAMPLES,
-        MSAA_ALPHA_TO_COVERAGE,
-        SSAA_SCALE,
-        SPATIAL_UPSCALE_QUALITY,
-        DLSS_QUALITY,
-        FSR_QUALITY
-    }
 }

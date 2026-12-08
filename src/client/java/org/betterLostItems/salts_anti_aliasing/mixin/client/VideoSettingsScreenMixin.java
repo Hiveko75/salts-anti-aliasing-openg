@@ -48,7 +48,8 @@ public abstract class VideoSettingsScreenMixin extends OptionsSubScreen {
                                         Component.translatable(
                                                 "screen.salts_anti_aliasing.config.tooltip")))
                         .build();
-        // Vanilla 26.3 ends this section with an unpaired Weather Effect Radius option.
+        // 26.3 ended this section with an unpaired Weather Effect Radius option; 26.4 has an even
+        // number of quality options (Improved Fog and Improved Transparency last), so the button gets its own row.
         if (qualityOptions.length % 2 == 1
                 && qualityOptions[qualityOptions.length - 1] == options.weatherRadius()) {
             original.call(list, Arrays.copyOf(qualityOptions, qualityOptions.length - 1));

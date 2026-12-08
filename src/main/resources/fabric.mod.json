@@ -3,7 +3,7 @@
   "id": "salts_anti_aliasing",
   "version": "${version}",
   "name": "Salt's Anti Aliasing",
-  "description": "Client-side anti-aliasing, sharpening, and upscale pipeline foundation for Minecraft. OpenGL build: FXAA, SMAA and sharpening also work on OpenGL (modified version by Hiveko).",
+  "description": "Client-side anti-aliasing for Minecraft. Vanilla Finest build for 26.4 (modified version by Hiveko): FXAA through the game's post chain on OpenGL and Vulkan, off while a shader pack is in use, with dithered rounding for cbbg.",
   "icon": "assets/salts_anti_aliasing/icon.png",
   "authors": ["Salt and Fries"],
   "contact": {

@@ -4,14 +4,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.betterLostItems.salts_anti_aliasing.SaltsAntiAliasing;
 import org.betterLostItems.salts_anti_aliasing.client.config.AntiAliasingMode;
-import org.betterLostItems.salts_anti_aliasing.client.debug.EdgeDebugHud;
-import org.betterLostItems.salts_anti_aliasing.client.metrics.MetricsDiagnostics;
 import org.betterLostItems.salts_anti_aliasing.client.render.common.RenderRuntime;
 
 /**
@@ -20,7 +17,6 @@ import org.betterLostItems.salts_anti_aliasing.client.render.common.RenderRuntim
  */
 public final class SaltsAntiAliasingClient implements ClientModInitializer {
     private static final Identifier KEY_CATEGORY = Identifier.parse(SaltsAntiAliasing.MOD_ID + ":main");
-    private static final Identifier EDGE_DEBUG_HUD = Identifier.parse(SaltsAntiAliasing.MOD_ID + ":edge_debug_hud");
     private static final String CYCLE_MODE_KEY = "key.salts_anti_aliasing.cycle_mode";
 
     private static RenderRuntime renderRuntime;
@@ -52,7 +48,6 @@ public final class SaltsAntiAliasingClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         renderRuntime = RenderRuntime.bootstrap();
-        HudElementRegistry.addLast(EDGE_DEBUG_HUD, EdgeDebugHud::render);
         cycleModeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 CYCLE_MODE_KEY,
                 InputConstants.Type.KEYBOARD,
@@ -62,15 +57,6 @@ public final class SaltsAntiAliasingClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (cycleModeKey.consumeClick()) {
-                if (!renderRuntime.canUseAntiAliasing()) {
-                    if (client.player != null) {
-                        client.player.sendOverlayMessage(
-                                Component.literal("Salt's Anti Aliasing requires Minecraft's Vulkan or OpenGL graphics API")
-                        );
-                    }
-                    continue;
-                }
-
                 AntiAliasingMode activeMode = renderRuntime.cycleMode();
                 if (client.player != null) {
                     client.player.sendOverlayMessage(
@@ -82,12 +68,6 @@ public final class SaltsAntiAliasingClient implements ClientModInitializer {
             }
         });
 
-        SaltsAntiAliasing.LOGGER.info("Client foundation initialized with {}", renderRuntime.describePlan());
-        MetricsDiagnostics.info("lifecycle", "client_initialized", MetricsDiagnostics.fields(
-                "renderPlan", renderRuntime.describePlan(),
-                "backend", renderRuntime.backendName(),
-                "antiAliasingAvailable", renderRuntime.canUseAntiAliasing(),
-                "activeMode", renderRuntime.activeMode()
-        ));
+        SaltsAntiAliasing.LOGGER.info("Vanilla Finest build: FXAA through the game's post chain, on OpenGL and Vulkan");
     }
 }

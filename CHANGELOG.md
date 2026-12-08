@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1+opengl.3: Minecraft 26.4, FXAA only (branch mc26.4)
+
+- **Minecraft 26.4** (Fabric Loader 0.20.1, Fabric API 0.169.2+26.4, Mod Menu 22.0.0-beta.2, Sodium 0.9.4; Loom
+  1.19.7 and Gradle 9.8, which 26.4's LWJGL version needs). Vulkan is the game's default graphics API on 26.4.
+- **Only Off and FXAA, on OpenGL and Vulkan alike.** FXAA already ran through Minecraft's own post chain on both
+  APIs (`OpenGlScenePostProcessor` and `VulkanScenePostProcessor` both called `getPostChain`), so this build keeps
+  just that path (`render.common.FxaaPostEffect`, `FxaaUniforms`, a new short `RenderRuntime`). Salt's own Vulkan
+  renderer (MSAA, SSAA, SMAA, TAA, NIS and FSR1 upscaling, FSR2/3, frame generation, DLSS, the hand and motion
+  passes) is left out: 26.4 changed how render passes and their targets are described, and the pack does not use
+  these modes. Their native bridges, shaders and settings widgets are gone from this branch; the config file keeps
+  every field, so a config from 26.3 loads unchanged and a saved mode of another kind runs as FXAA.
+- Unchanged from 1.1+opengl.2: FXAA's rounding noise for cbbg, off while an Iris shader pack is in use, the
+  remembered Advanced switch, the log line with the FXAA values.
+- 26.4: the post effect uses `minecraft:core/screentriangle` (26.4 has no `screenquad` vertex shader any more);
+  screens and the mode picker draw with 26.4's `extractRenderState(GuiGraphicsExtractor)`.
+- Mixins left: `GameRendererMixin` (FXAA after `FogRenderer.endFrame`, before the HUD), `MinecraftMixin` (try again
+  after a resource reload), `VideoSettingsScreenMixin`, and three accessors. The edge debug key and HUD, the metrics
+  recorder and the tests of the removed parts are not in this branch.
+
 ## 1.1+opengl.2: FXAA only, no colour bands with cbbg, off with shader packs (Minecraft 26.3)
 
 - **FXAA only.** Off and FXAA are the only modes that can be chosen (`AntiAliasingMode.selectableModes`); a saved

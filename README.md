@@ -10,7 +10,9 @@ that draw distant terrain into it (Voxy) keep working. Everything else (MSAA, SS
 still needs Vulkan, as in the original. See `CHANGELOG.md`.
 
 It was made for the [Vanilla Finest](https://github.com/Hiveko75) modpacks. Branches: `main` (Minecraft 26.3),
-`mc26.2` (Minecraft 26.2), `mc26.1.2` (Minecraft 26.1.2, based on Salt's OpenGL version 0.1.2).
+`mc26.2` (Minecraft 26.2), `mc26.1.2` (Minecraft 26.1.2, based on Salt's OpenGL version 0.1.2), `mc26.4`
+(Minecraft 26.4: Off and FXAA only, through the game's post chain on OpenGL and Vulkan; Salt's own Vulkan renderer
+for the other modes is not part of that branch).
 
 **Licence: MIT.** The original repository's licence file said "All rights reserved" while the Modrinth page says
 MIT. Asked about it on 30 November 2026, Salt answered that the mod is meant to be MIT and that it may be used
