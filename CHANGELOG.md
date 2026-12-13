@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1+opengl.4: every 26.4.x version (branch mc26.4)
+
+- The jar now loads on every Minecraft 26.4.x version (`"minecraft": "~26.4"`); 1.1+opengl.3 asked for exactly 26.4
+  and would not have loaded on 26.4.1. No code change.
+
 ## 1.1+opengl.3: Minecraft 26.4, FXAA only (branch mc26.4)
 
 - **Minecraft 26.4** (Fabric Loader 0.20.1, Fabric API 0.169.2+26.4, Mod Menu 22.0.0-beta.2, Sodium 0.9.4; Loom
