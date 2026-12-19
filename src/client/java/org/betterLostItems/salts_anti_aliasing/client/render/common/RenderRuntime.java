@@ -1,5 +1,6 @@
 package org.betterLostItems.salts_anti_aliasing.client.render.common;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import net.minecraft.client.Minecraft;
@@ -17,7 +18,8 @@ import java.util.function.Consumer;
 
 /**
  * Vanilla Finest build for Minecraft 26.4: FXAA (or Off) on the finished scene, on OpenGL and on Vulkan,
- * through the game's own post chain. The other modes of Salt's Anti Aliasing (MSAA, SSAA, SMAA, TAA,
+ * through the game's own post chain. The FXAA result is 8 bit and becomes the main picture for the rest of
+ * the frame (see FxaaPostEffect). The other modes of Salt's Anti Aliasing (MSAA, SSAA, SMAA, TAA,
  * the upscalers, FSR and DLSS) are not part of this build; a saved mode of another kind is treated as
  * FXAA. Nothing runs while an Iris shader pack is in use.
  */
@@ -166,6 +168,16 @@ public final class RenderRuntime {
             return "Ready - enter a world to preview";
         }
         return RenderingHealth.describe(activeMode()) + " (" + graphicsApiName() + ")";
+    }
+
+    /** Called by GameRendererMixin before a frame is drawn: the main target holds its own colour texture again. */
+    public void beginFrame() {
+        fxaa.beginFrame();
+    }
+
+    /** Called by RenderTargetMixin before any render target destroys its textures. */
+    public void beforeTargetDestroyed(RenderTarget target) {
+        fxaa.beforeTargetDestroyed(target);
     }
 
     /** Called by GameRendererMixin after the world is drawn and before the HUD. */

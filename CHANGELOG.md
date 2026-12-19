@@ -2,6 +2,27 @@
 
 ## 1.1+opengl.4: every 26.4.x version (branch mc26.4)
 
+- **FXAA in one pass, and its 8-bit result is the picture for the rest of the frame** (added on 19 Dec; the version
+  stays 1.1+opengl.4). Before, FXAA wrote into an 8-bit working copy and a second pass copied that back into the
+  main picture, which is 16 bit when cbbg is installed; the HUD, the menu blur and the copy to the window then all
+  worked on the 16-bit picture. Now there is no copy back:
+  - `fxaa.json` has one pass, from `minecraft:main` into `salts_anti_aliasing:fxaa_result`. That target belongs to
+    the mod (`render.common.ResolvedScene`, RGBA8, no depth) and is handed to the post chain as an external target.
+  - After the pass the main render target and the result trade their colour textures. The main target stays the
+    same object and keeps its depth, so the HUD, menus, the blur, Gnetum's HUD cache, screenshots and the copy to
+    the window use the 8-bit result without knowing about it.
+  - The trade is undone at the start of the next `GameRenderer.render`, and before the main target destroys its
+    textures (`RenderTargetMixin` on `RenderTarget.destroyBuffers`: window resize, cbbg changing the format,
+    shutdown), so the main target always destroys and recreates its own texture.
+  - Unchanged when FXAA is off, when an Iris shader pack is in use, and outside a world.
+  - With cbbg: its final dither pass is no longer needed for these frames; Hiveko's cbbg 26.4 build skips it when
+    the picture it is given is 8 bit and not a main texture it allocated itself. The author's cbbg still runs its
+    pass over the 8-bit picture.
+  - The blur behind menus now works on the 8-bit picture, as in the game without cbbg.
+  - New mixins: `RenderTargetAccessor` (colour texture and view setters), `RenderTargetMixin`; `GameRendererMixin`
+    has a second injection at the head of `render`.
+  - Compiled against the 26.4.1 client with plain javac and the mixin names checked against it. Not built with
+    Gradle and not run in game yet.
 - The jar now loads on every Minecraft 26.4.x version (`"minecraft": "~26.4"`); 1.1+opengl.3 asked for exactly 26.4
   and would not have loaded on 26.4.1. No code change.
 

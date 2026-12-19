@@ -9,6 +9,8 @@
     "MinecraftMixin",
     "PostChainAccessor",
     "PostPassAccessor",
+    "RenderTargetAccessor",
+    "RenderTargetMixin",
     "VideoSettingsScreenMixin"
   ],
   "injectors": {
