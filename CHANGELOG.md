@@ -1,11 +1,13 @@
 # Changelog
 
-## 1.1+opengl.4: every 26.4.x version (branch mc26.4)
+## 1.1+opengl.5: FXAA in one pass, test build (branch mc26.4)
 
-- **FXAA in one pass, and its 8-bit result is the picture for the rest of the frame** (added on 19 Dec; the version
-  stays 1.1+opengl.4). Before, FXAA wrote into an 8-bit working copy and a second pass copied that back into the
-  main picture, which is 16 bit when cbbg is installed; the HUD, the menu blur and the copy to the window then all
-  worked on the 16-bit picture. Now there is no copy back:
+A test build under its own version, so 1.1+opengl.4 stays as it is for the pack until this one is tested.
+
+- **FXAA in one pass, and its 8-bit result is the picture for the rest of the frame.** Before, FXAA wrote into
+  an 8-bit working copy and a second pass copied that back into the main picture, which is 16 bit when cbbg is
+  installed; the HUD, the menu blur and the copy to the window then all worked on the 16-bit picture. Now there is
+  no copy back:
   - `fxaa.json` has one pass, from `minecraft:main` into `salts_anti_aliasing:fxaa_result`. That target belongs to
     the mod (`render.common.ResolvedScene`, RGBA8, no depth) and is handed to the post chain as an external target.
   - After the pass the main render target and the result trade their colour textures. The main target stays the
@@ -21,8 +23,10 @@
   - The blur behind menus now works on the 8-bit picture, as in the game without cbbg.
   - New mixins: `RenderTargetAccessor` (colour texture and view setters), `RenderTargetMixin`; `GameRendererMixin`
     has a second injection at the head of `render`.
-  - Compiled against the 26.4.1 client with plain javac and the mixin names checked against it. Not built with
-    Gradle and not run in game yet.
+  - Not run in game before this build.
+
+## 1.1+opengl.4: every 26.4.x version (branch mc26.4)
+
 - The jar now loads on every Minecraft 26.4.x version (`"minecraft": "~26.4"`); 1.1+opengl.3 asked for exactly 26.4
   and would not have loaded on 26.4.1. No code change.
 
