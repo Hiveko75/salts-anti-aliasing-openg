@@ -23,6 +23,14 @@ public abstract class GameRendererMixin {
         }
     }
 
+    @Inject(method = "close", at = @At("HEAD"))
+    private void saltsAntiAliasing$releaseOnClose(CallbackInfo callbackInfo) {
+        RenderRuntime runtime = SaltsAntiAliasingClient.runtimeOrNull();
+        if (runtime != null) {
+            runtime.close();
+        }
+    }
+
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V"))
     private void saltsAntiAliasing$applySceneOnlyPostProcessing(CallbackInfo callbackInfo) {
         RenderRuntime runtime = SaltsAntiAliasingClient.runtimeOrNull();

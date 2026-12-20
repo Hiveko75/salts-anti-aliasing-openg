@@ -23,7 +23,16 @@ A test build under its own version, so 1.1+opengl.4 stays as it is for the pack 
   - The blur behind menus now works on the 8-bit picture, as in the game without cbbg.
   - New mixins: `RenderTargetAccessor` (colour texture and view setters), `RenderTargetMixin`; `GameRendererMixin`
     has a second injection at the head of `render`.
-  - Not run in game before this build.
+  - Not run in game before the first build of this version (20 Dec, 00:10).
+- **Second build of 1.1+opengl.5 (20 Dec, 01:30), after a code review; the first one is replaced.** Hiveko ran the
+  first build on Vulkan in two short sessions without errors in the log.
+  - If the FXAA post effect in use does not write `salts_anti_aliasing:fxaa_result` (a resource pack that replaces
+    `fxaa.json`, for example with the older two-pass file), nothing is traded and the main picture stays as that
+    effect leaves it; one warning in the log. Before, the HUD would have been drawn over a picture nobody wrote.
+  - The result picture is released when there is no world, and when the game's renderer closes
+    (`GameRendererMixin`, head of `close`).
+  - FXAA is skipped on frames that have a world but do not draw it (`GameRenderState.shouldRenderLevel`).
+  - Iris is asked once per frame for its shader pack state, not twice.
 
 ## 1.1+opengl.4: every 26.4.x version (branch mc26.4)
 

@@ -53,8 +53,12 @@ public final class RenderRuntime {
 
     /** The settings the frame is drawn with: FXAA or Off, no sharpening, no debug views. */
     public AntiAliasingConfig effectiveConfigSnapshot() {
+        return effectiveConfigSnapshot(IrisShaders.packInUse());
+    }
+
+    private AntiAliasingConfig effectiveConfigSnapshot(boolean shaderPack) {
         AntiAliasingConfig config = configManager.snapshot();
-        config.mode = IrisShaders.packInUse() || !canUseAntiAliasing() ? AntiAliasingMode.OFF : vanillaFinestMode(config.mode);
+        config.mode = shaderPack || !canUseAntiAliasing() ? AntiAliasingMode.OFF : vanillaFinestMode(config.mode);
         config.sharpenStrength = 0.0f;
         config.debugViewsEnabled = false;
         config.tuning.debugView = RenderTuning.DebugView.NONE;
@@ -175,6 +179,11 @@ public final class RenderRuntime {
         fxaa.beginFrame();
     }
 
+    /** Called by GameRendererMixin when the game's renderer closes. */
+    public void close() {
+        fxaa.releaseResources();
+    }
+
     /** Called by RenderTargetMixin before any render target destroys its textures. */
     public void beforeTargetDestroyed(RenderTarget target) {
         fxaa.beforeTargetDestroyed(target);
@@ -195,6 +204,6 @@ public final class RenderRuntime {
         if (packInUse || !canUseAntiAliasing()) {
             return;
         }
-        fxaa.apply(gameRenderer, effectiveConfigSnapshot());
+        fxaa.apply(gameRenderer, effectiveConfigSnapshot(false));
     }
 }

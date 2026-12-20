@@ -35,9 +35,11 @@ public final class FxaaPostEffect {
     private final ResolvedScene result = new ResolvedScene();
     private boolean disabledAfterFailure;
     private boolean announced;
+    private boolean warnedAboutReplacedEffect;
 
     public void retry() {
         disabledAfterFailure = false;
+        warnedAboutReplacedEffect = false;
     }
 
     public void releaseResources() {
@@ -60,6 +62,12 @@ public final class FxaaPostEffect {
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
+            // No world: the result picture is not needed until the next one is entered.
+            result.close();
+            return;
+        }
+        if (!gameRenderer.gameRenderState().shouldRenderLevel) {
+            // A world exists but this frame does not draw it (loading); there is no scene to smooth.
             return;
         }
         RenderTarget mainTarget = gameRenderer.mainRenderTarget();
@@ -77,10 +85,21 @@ public final class FxaaPostEffect {
             FrameGraphBuilder frame = new FrameGraphBuilder();
             Targets targets = new Targets();
             targets.replace(PostChain.MAIN_TARGET_ID, frame.importExternal("main", mainTarget));
-            targets.replace(RESULT_TARGET, frame.importExternal("salts_anti_aliasing fxaa result", resultTarget));
+            ResourceHandle<RenderTarget> resultBefore = frame.importExternal("salts_anti_aliasing fxaa result", resultTarget);
+            targets.replace(RESULT_TARGET, resultBefore);
             postChain.addToFrame(frame, mainTarget.width, mainTarget.height, targets);
+            // A pass that writes a target gives it a new handle. The same handle means the post effect in use
+            // does not write the result (a resource pack replaces fxaa.json, for example with the older two-pass
+            // file): then the main picture is left as that effect wrote it and nothing is traded.
+            boolean wroteResult = targets.get(RESULT_TARGET) != resultBefore;
             frame.execute(resourcePool);
-            result.showOn(mainTarget);
+            if (wroteResult) {
+                result.showOn(mainTarget);
+            } else if (!warnedAboutReplacedEffect) {
+                warnedAboutReplacedEffect = true;
+                SaltsAntiAliasing.LOGGER.warn("The FXAA post effect in use does not write {} (is fxaa.json replaced by a resource pack?); "
+                        + "the main picture stays as that effect leaves it", RESULT_TARGET);
+            }
             RenderingHealth.success(AntiAliasingMode.FXAA, mainTarget.width, mainTarget.height);
         } catch (RuntimeException exception) {
             disabledAfterFailure = true;
