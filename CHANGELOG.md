@@ -1,8 +1,10 @@
 # Changelog
 
-## 1.1+opengl.5: FXAA in one pass, test build (branch mc26.4)
+## 1.1+opengl.5: FXAA in one pass (branch mc26.4)
 
-A test build under its own version, so 1.1+opengl.4 stays as it is for the pack until this one is tested.
+First built as a test under its own version, beside 1.1+opengl.4. Hiveko tested it on 26.4.1 with Vulkan and it
+worked, so it was released without "test" in its name on 20 Dec (same code as the second test build) and the 26.4
+pack uses it from then on.
 
 - **FXAA in one pass, and its 8-bit result is the picture for the rest of the frame.** Before, FXAA wrote into
   an 8-bit working copy and a second pass copied that back into the main picture, which is 16 bit when cbbg is
